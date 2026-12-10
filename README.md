@@ -5,7 +5,7 @@ A Python web app that generates a personalized AI news briefing every day. The a
 ## Features
 
 - Subscription profiles with topics, keywords, schedule, timezone, email, and webhook settings.
-- LLM-directed function-calling loop with up to 14 model turns by default.
+- LLM-directed function-calling loop built as a LangGraph state graph, up to 14 model turns by default.
 - RSS news collection plus optional Tavily search, with Google News RSS as the no-key fallback.
 - Email and generic webhook delivery.
 - SQLite-backed briefing history and full tool-call trace.
@@ -45,7 +45,7 @@ FastAPI API + static SPA
           `- send_notification
 ```
 
-`AgentRunner` sends the task and tool JSON schemas to the model. For each model response it executes the selected tool calls, appends the results as `role=tool` messages, and asks the model again. The only stopping conditions are a model response with no tool calls or the safety turn limit. See `app/agent/loop.py`.
+The loop is a LangGraph state graph in `app/agent/loop.py`: a `model` node asks the model for its next move, a `tools` node executes exactly the calls the model asked for, and a conditional edge decides where to route next (back to tools, back to the model for another turn, or end). No edge hardcodes which tool runs or in what order. `AgentRunner` sends the task and tool JSON schemas to the model, appends results as `role=tool` messages, and asks the model again. The only stopping conditions are a model response with no tool calls or the safety turn limit.
 
 ## Quick Start
 
