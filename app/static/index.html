@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Daily AI News</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Agent workspace</p>
+      <h1>Daily AI News</h1>
+    </div>
+    <div id="health" class="health">Checking model...</div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="section-heading">
+        <h2>Subscriptions</h2>
+        <button id="new-subscription" class="button secondary" type="button">New</button>
+      </div>
+      <div id="subscription-list" class="subscription-list" aria-live="polite"></div>
+    </aside>
+
+    <section class="editor" aria-labelledby="editor-title">
+      <div class="section-heading">
+        <h2 id="editor-title">Profile</h2>
+        <span id="editor-state" class="muted">Unsaved</span>
+      </div>
+      <form id="subscription-form">
+        <input id="subscription-id" type="hidden">
+        <div class="form-grid">
+          <label>
+            Name
+            <input id="name" name="name" maxlength="80" required placeholder="Ada Lovelace">
+          </label>
+          <label>
+            Email
+            <input id="email" name="email" type="email" placeholder="ada@example.com">
+          </label>
+          <label>
+            Daily time
+            <input id="daily-time" name="daily_time" type="time" value="08:00" required>
+          </label>
+          <label>
+            Timezone
+            <input id="timezone" name="timezone" value="Asia/Shanghai" required>
+          </label>
+          <label>
+            Delivery
+            <select id="delivery-channel" name="delivery_channel">
+              <option value="none">Save only</option>
+              <option value="email">Email</option>
+              <option value="webhook">Webhook</option>
+              <option value="both">Email + webhook</option>
+            </select>
+          </label>
+          <label>
+            Webhook URL
+            <input id="webhook-url" name="webhook_url" type="url" placeholder="https://example.com/hook">
+          </label>
+        </div>
+
+        <label>
+          Topics
+          <span class="hint">Comma separated</span>
+          <input id="topics" name="topics" placeholder="LLM agents, robotics, open source">
+        </label>
+        <label>
+          Keywords
+          <span class="hint">Comma separated</span>
+          <input id="keywords" name="keywords" placeholder="OpenAI, DeepMind, inference cost">
+        </label>
+        <label class="check-row">
+          <input id="active" name="active" type="checkbox" checked>
+          <span>Daily schedule enabled</span>
+        </label>
+
+        <div class="button-row">
+          <button class="button primary" type="submit">Save profile</button>
+          <button id="run-now" class="button accent" type="button" disabled>Run now</button>
+          <button id="delete-subscription" class="button danger" type="button" disabled>Delete</button>
+        </div>
+        <p id="form-message" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="history" aria-labelledby="history-title">
+      <div class="section-heading">
+        <h2 id="history-title">Briefings</h2>
+        <button id="refresh-history" class="button secondary" type="button" disabled>Refresh</button>
+      </div>
+      <div id="briefing-list" class="briefing-list"></div>
+      <article id="briefing-detail" class="briefing-detail">
+        <p class="empty-state">Select a saved briefing to inspect its content and tool trace.</p>
+      </article>
+    </section>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
