@@ -2,7 +2,10 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.pytest-tmp/
+pytest-cache-files-*/
 .ruff_cache/
+*.egg-info/
 .venv/
 venv/
 
