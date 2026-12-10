@@ -6,19 +6,6 @@
 
 Agent 通过函数调用（function calling）与大模型交互，**调哪个工具、调几次、什么时候停都由模型决定**。代码里没有写死"抓取→摘要→推送"的固定流水线，应用只提供工具和循环的出口。
 
-## 对照笔试要求
-
-- **每天自动推送**：APScheduler 每日 cron，推送走邮件或 webhook
-- **按偏好订阅**：订阅里存话题、关键词、时间、时区、渠道，全部拼进提示词
-- **来源可换**：RSS 源目录可改，搜索用 Tavily，无 key 退回 Google News RSS
-- **至少 5 个工具**：共 10 个，题目指定的五个都在
-- **技术选型**：Python 3.11+，FastAPI
-- **简单前端**：单页，能建订阅、改偏好、手动运行、看历史与调用记录
-- **顺序由模型定**：LangGraph 状态图，条件边只做路由
-- **公开仓库**：含 .git 提交历史
-
-两点补充：订阅偏好拼进提示词，模型据此判断该抓什么、留哪几条，没有硬编码的筛选规则；定时任务与手动运行走同一条 `AgentService.run_new`，不存在两套流程。
-
 ## 架构
 
 ```text
@@ -127,7 +114,7 @@ uvicorn app.main:app --reload
 
 ## 调度与推送
 
-APScheduler 按订阅各自的时区建 cron。推送可选不推送、邮件（SMTP）、webhook 或都要；webhook 会 POST 一段 JSON，含 `event`、`briefing_id`、`subscription_id`、`subject`、`html`。投递失败不会删除已保存的简报。
+APScheduler 按订阅各自的时区建 cron，定时任务与手动运行走同一条 `AgentService.run_new`，不存在两套流程。推送可选不推送、邮件（SMTP）、webhook 或都要；webhook 会 POST 一段 JSON，含 `event`、`briefing_id`、`subscription_id`、`subject`、`html`。投递失败不会删除已保存的简报。
 
 ## 测试
 
