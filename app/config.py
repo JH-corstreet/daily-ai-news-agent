@@ -38,6 +38,10 @@ class Settings:
     workspace_root: Path = PROJECT_ROOT
     database_path: Path = PROJECT_ROOT / "data" / "app.db"
     scheduler_enabled: bool = True
+    llm_provider: str = "deepseek"
+    deepseek_api_key: str | None = None
+    deepseek_base_url: str = "https://api.deepseek.com"
+    deepseek_model: str = "deepseek-chat"
     openai_api_key: str | None = None
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4.1-mini"
@@ -69,6 +73,10 @@ class Settings:
             workspace_root=root,
             database_path=db_path,
             scheduler_enabled=_as_bool(os.getenv("SCHEDULER_ENABLED"), True),
+            llm_provider=os.getenv("LLM_PROVIDER", "deepseek").strip().lower(),
+            deepseek_api_key=os.getenv("DEEPSEEK_API_KEY") or None,
+            deepseek_base_url=os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com"),
+            deepseek_model=os.getenv("DEEPSEEK_MODEL", "deepseek-chat"),
             openai_api_key=os.getenv("OPENAI_API_KEY") or None,
             openai_base_url=os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1"),
             openai_model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
@@ -91,6 +99,8 @@ class Settings:
 
     @property
     def model_configured(self) -> bool:
+        if self.llm_provider == "deepseek":
+            return bool(self.deepseek_api_key)
         return bool(self.openai_api_key)
 
     @property

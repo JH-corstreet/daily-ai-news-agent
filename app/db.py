@@ -204,6 +204,43 @@ class Repository:
             )
         return self.get_briefing(briefing_id)
 
+    def save_briefing_content(
+        self,
+        briefing_id: int,
+        title: str,
+        summary: str,
+        content: str,
+        sources: list[dict[str, Any]],
+    ) -> Briefing | None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                UPDATE briefings SET
+                    title = ?, summary = ?, content = ?, sources_json = ?,
+                    status = 'saved', error = NULL, updated_at = ?
+                WHERE id = ?
+                """,
+                (
+                    title,
+                    summary,
+                    content,
+                    json.dumps(sources, ensure_ascii=True),
+                    utc_now(),
+                    briefing_id,
+                ),
+            )
+        return self.get_briefing(briefing_id)
+
+    def mark_completed(self, briefing_id: int, trace: list[dict[str, Any]]) -> None:
+        with self._connect() as connection:
+            connection.execute(
+                """
+                UPDATE briefings SET status = 'completed', trace_json = ?, error = NULL, updated_at = ?
+                WHERE id = ?
+                """,
+                (json.dumps(trace, ensure_ascii=True), utc_now(), briefing_id),
+            )
+
     def update_briefing_trace(self, briefing_id: int, trace: list[dict[str, Any]]) -> None:
         with self._connect() as connection:
             connection.execute(

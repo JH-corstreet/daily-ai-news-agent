@@ -54,3 +54,32 @@ async def test_agent_loop_enforces_step_limit(settings: Settings):
 
     with pytest.raises(AgentLoopError):
         await runner.run([{"role": "user", "content": "loop"}])
+
+
+@pytest.mark.asyncio
+async def test_agent_loop_nudges_premature_stop_until_required_tool_succeeds(settings: Settings):
+    model = ScriptedChatModel(
+        [
+            ChatResponse(content="Premature final answer"),
+            ChatResponse(
+                content="",
+                tool_calls=[
+                    tool_call(
+                        "required-write",
+                        "write_file",
+                        {"path": "agent/required.txt", "content": "saved"},
+                    )
+                ],
+            ),
+            ChatResponse(content="Done", raw_message={"role": "assistant", "content": "Done"}),
+        ]
+    )
+    runner = AgentRunner(model, ToolRegistry(settings), max_steps=4, required_tools={"write_file"})
+
+    result = await runner.run([{"role": "user", "content": "complete the task"}])
+
+    assert result.final_answer == "Done"
+    assert model.calls == 3
+    assert model.seen_force_tools == [True, True, False]
+    assert result.trace[0]["name"] == "write_file"
+    assert (settings.workspace_root / "agent" / "required.txt").read_text(encoding="utf-8") == "saved"

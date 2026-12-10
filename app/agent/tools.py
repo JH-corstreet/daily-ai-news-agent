@@ -418,7 +418,7 @@ class ToolRegistry:
                 }
             )
 
-        briefing = self.repository.complete_briefing(
+        briefing = self.repository.save_briefing_content(
             self.briefing_id,
             title,
             summary,
@@ -451,7 +451,7 @@ class ToolRegistry:
         briefing = self.repository.get_briefing(requested_id)
         if briefing is None or briefing.subscription_id != self.subscription.id:
             raise ToolError("Briefing does not belong to this subscription")
-        if briefing.status != "completed":
+        if briefing.status not in {"saved", "completed"}:
             raise ToolError("Save the briefing before attempting delivery")
 
         subject = str(arguments["subject"]).strip()[:200] or briefing.title

@@ -30,6 +30,13 @@ class AgentService:
     def _build_model(self) -> ChatModel:
         if self._model_factory is not None:
             return self._model_factory()
+        if self.settings.llm_provider == "deepseek":
+            return OpenAIChatModel(
+                self.settings,
+                api_key=self.settings.deepseek_api_key,
+                base_url=self.settings.deepseek_base_url,
+                model=self.settings.deepseek_model,
+            )
         return OpenAIChatModel(self.settings)
 
     def create_run(self, subscription_id: int) -> Briefing | None:
@@ -61,7 +68,12 @@ class AgentService:
                 subscription=subscription,
                 briefing_id=briefing_id,
             )
-            runner = AgentRunner(model, tools, max_steps=self.settings.agent_max_steps)
+            runner = AgentRunner(
+                model,
+                tools,
+                max_steps=self.settings.agent_max_steps,
+                required_tools={"save_briefing", "send_notification"},
+            )
             result = await runner.run(
                 [
                     {
@@ -76,6 +88,9 @@ class AgentService:
             current = self.repository.get_briefing(briefing_id)
             if current is None:
                 return None
+            if current.status == "saved":
+                self.repository.mark_completed(briefing_id, trace)
+                current = self.repository.get_briefing(briefing_id)
             if current.status != "completed":
                 self.repository.fail_briefing(
                     briefing_id,

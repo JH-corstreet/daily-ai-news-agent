@@ -19,9 +19,17 @@ class ScriptedChatModel:
         self.responses = responses
         self.calls = 0
         self.seen_tools: list[list[dict[str, Any]]] = []
+        self.seen_force_tools: list[bool] = []
         self.seen_messages: list[list[dict[str, Any]]] = []
 
-    async def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> ChatResponse:
+    async def complete(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        *,
+        force_tool: bool = False,
+    ) -> ChatResponse:
+        self.seen_force_tools.append(force_tool)
         self.seen_messages.append(list(messages))
         self.seen_tools.append(tools)
         response = self.responses[self.calls]
@@ -35,8 +43,14 @@ class BriefingModel:
     def __init__(self):
         self.calls = 0
 
-    async def complete(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> ChatResponse:
-        del tools
+    async def complete(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        *,
+        force_tool: bool = False,
+    ) -> ChatResponse:
+        del tools, force_tool
         self.calls += 1
         if self.calls == 1:
             return ChatResponse(
