@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/app.db
+      WORKSPACE_ROOT: /app
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
