@@ -8,21 +8,16 @@ Agent 通过函数调用（function calling）与大模型交互，**调哪个�
 
 ## 对照笔试要求
 
-| 要求          | 实现                            |
-| ------------- | ------------------------------- |
-| 每天自动推送  | APScheduler cron + 邮件/webhook |
-| 按偏好订阅    | 话题、关键词、时间、时区、渠道  |
-| 来源可换      | RSS 目录 + Tavily/Google News   |
-| 至少 5 个工具 | 共 10 个，题目 5 个全有         |
-| 技术选型      | Python 3.11+，FastAPI           |
-| 简单前端      | 单页：订阅、运行、历史          |
-| 顺序由模型定  | LangGraph 状态图，边只路由      |
-| 公开仓库      | 含 .git 提交历史                |
+- **每天自动推送**：APScheduler 每日 cron，推送走邮件或 webhook
+- **按偏好订阅**：订阅里存话题、关键词、时间、时区、渠道，全部拼进提示词
+- **来源可换**：RSS 源目录可改，搜索用 Tavily，无 key 退回 Google News RSS
+- **至少 5 个工具**：共 10 个，题目指定的五个都在
+- **技术选型**：Python 3.11+，FastAPI
+- **简单前端**：单页，能建订阅、改偏好、手动运行、看历史与调用记录
+- **顺序由模型定**：LangGraph 状态图，条件边只做路由
+- **公开仓库**：含 .git 提交历史
 
-补充两点，表格放不下的：
-
-- 订阅里的偏好会拼进提示词，模型据此判断该抓什么、留哪几条；没有硬编码的筛选规则。
-- 调度、手动运行走的是同一条 `AgentService.run_new`，不存在两套流程。
+两点补充：订阅偏好拼进提示词，模型据此判断该抓什么、留哪几条，没有硬编码的筛选规则；定时任务与手动运行走同一条 `AgentService.run_new`，不存在两套流程。
 
 ## 架构
 
@@ -48,13 +43,13 @@ FastAPI + 静态单页
 
 循环在 `app/agent/loop.py`，是一张 LangGraph 状态图：
 
-- **model 节点**：把任务、偏好、工具清单交给模型，拿回它要调的工具；
-- **tools 节点**：只执行模型点名的调用，结果作为 `role=tool` 回填；
-- **条件边**：只决定下一步去哪（继续调工具、回模型再想、或结束）。
+- **model 节点**：把任务、偏好、工具清单交给模型，拿回它要调的工具
+- **tools 节点**：只执行模型点名的调用，结果作为 `role=tool` 回填
+- **条件边**：只决定下一步去哪（继续调工具、回模型再想、或结束）
 
 停止条件只有两个：模型不再调用工具，或到达轮数上限（默认 14 轮）。
 
-另有一层"完成度保护"：必要工具还没成功调用过，模型就想收尾时，系统强制它继续用工具并补一条提醒，最多两次。强制的是"必须用工具"，不是"用哪个、什么顺序"。
+另有一层"完成度保护"：必要工具还没成功调用过、模型就想收尾时，系统强制它继续用工具并补一条提醒，最多两次。强制的是"必须用工具"，不是"用哪个、什么顺序"。
 
 ## 工具集
 
@@ -103,32 +98,30 @@ uvicorn app.main:app --reload
 
 ## 主要配置
 
-| 变量                | 作用        | 默认          |
-| ------------------- | ----------- | ------------- |
-| `LLM_PROVIDER`      | 模型提供方  | `deepseek`    |
-| `DEEPSEEK_API_KEY`  | 模型密钥    | 空            |
-| `AGENT_MAX_STEPS`   | 最大轮数    | `14`          |
-| `TAVILY_API_KEY`    | 可选搜索    | 空            |
-| `DATABASE_PATH`     | SQLite 位置 | `data/app.db` |
-| `WORKSPACE_ROOT`    | 工具根目录  | 项目根        |
-| `SCHEDULER_ENABLED` | 是否定时    | `true`        |
-| `SMTP_*`            | 邮件参数    | 空            |
-| `BASH_ENABLED`      | shell 开关  | `true`        |
+在 `.env` 里改，常用这几项：
+
+- `LLM_PROVIDER`：`deepseek` 或 `openai`，默认 `deepseek`
+- `DEEPSEEK_API_KEY`：模型密钥，默认空
+- `AGENT_MAX_STEPS`：模型与工具的最大轮数，默认 `14`
+- `TAVILY_API_KEY`：可选搜索服务，默认空
+- `DATABASE_PATH`：SQLite 位置，默认 `data/app.db`
+- `WORKSPACE_ROOT`：文件与 shell 工具的根目录，默认项目根
+- `SCHEDULER_ENABLED`：是否启用每日 cron，默认 `true`
+- `SMTP_*`：邮件推送参数，默认空
+- `BASH_ENABLED`：shell 工具开关，默认 `true`
 
 没配密钥时，订阅与历史仍可用，运行会返回明确的配置错误；没配推送渠道时，简报照常保存、投递记为跳过。
 
 ## 接口
 
-| 方法   | 路径                                | 说明       |
-| ------ | ----------------------------------- | ---------- |
-| GET    | `/api/health`                       | 运行状态   |
-| GET    | `/api/subscriptions`                | 订阅列表   |
-| POST   | `/api/subscriptions`                | 新建       |
-| PUT    | `/api/subscriptions/{id}`           | 修改       |
-| DELETE | `/api/subscriptions/{id}`           | 删除       |
-| POST   | `/api/subscriptions/{id}/run`       | 跑一次     |
-| GET    | `/api/subscriptions/{id}/briefings` | 历史       |
-| GET    | `/api/briefings/{id}`               | 详情与记录 |
+- `GET /api/health`：运行状态
+- `GET /api/subscriptions`：订阅列表
+- `POST /api/subscriptions`：新建订阅
+- `PUT /api/subscriptions/{id}`：修改订阅
+- `DELETE /api/subscriptions/{id}`：删除订阅及历史
+- `POST /api/subscriptions/{id}/run`：手动跑一次
+- `GET /api/subscriptions/{id}/briefings`：历史简报
+- `GET /api/briefings/{id}`：简报详情与调用记录
 
 `/docs` 有交互式 OpenAPI 文档。
 
