@@ -1,5 +1,7 @@
 # Daily AI News Agent
 
+English | [中文说明](README.zh-CN.md)
+
 A Python web app that generates a personalized AI news briefing every day. The agent uses an OpenAI-compatible model with function calling: the model chooses which tools to run, observes each result, adapts, and stops when the briefing is saved and delivery has been attempted.
 
 ## Features
