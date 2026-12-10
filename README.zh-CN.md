@@ -8,16 +8,16 @@ Agent 通过函数调用（function calling）与大模型交互，**调哪个�
 
 ## 对照笔试要求
 
-| 要求 | 实现 |
-| --- | --- |
-| 每天自动整理并推送 | APScheduler 每日 cron；推送走邮件或 webhook |
-| 按偏好订阅 | 订阅里存话题、关键词、时间、时区、渠道 |
-| 来源自定义 | RSS 源目录可改；搜索用 Tavily，无 key 退回 Google News RSS |
-| 至少 5 个工具 | 共 10 个，题目指定的五个都有 |
-| 技术选型 Python | Python 3.11+，FastAPI |
-| 简单前端页面 | 单页：建订阅、改偏好、手动跑、看历史与调用记录 |
-| 顺序由 LLM 决定 | LangGraph 状态图，条件边只做路由 |
-| 公开仓库含 .git 历史 | 本仓库 |
+| 要求                 | 实现                                                       |
+| -------------------- | ---------------------------------------------------------- |
+| 每天自动整理并推送   | APScheduler 每日 cron；推送走邮件或 webhook                |
+| 按偏好订阅           | 订阅里存话题、关键词、时间、时区、渠道                     |
+| 来源自定义           | RSS 源目录可改；搜索用 Tavily，无 key 退回 Google News RSS |
+| 至少 5 个工具        | 共 10 个，题目指定的五个都有                               |
+| 技术选型 Python      | Python 3.11+，FastAPI                                      |
+| 简单前端页面         | 单页：建订阅、改偏好、手动跑、看历史与调用记录             |
+| 顺序由 LLM 决定      | LangGraph 状态图，条件边只做路由                           |
+| 公开仓库含 .git 历史 | 本仓库                                                     |
 
 ## 架构
 
@@ -98,33 +98,33 @@ uvicorn app.main:app --reload
 
 ## 主要配置
 
-| 变量 | 作用 | 默认 |
-| --- | --- | --- |
-| `LLM_PROVIDER` | deepseek 或 openai | `deepseek` |
-| `DEEPSEEK_API_KEY` | 模型密钥 | 空 |
-| `DEEPSEEK_MODEL` | 模型名 | `deepseek-chat` |
-| `AGENT_MAX_STEPS` | 最大轮数 | `14` |
-| `TAVILY_API_KEY` | 可选搜索服务 | 空 |
-| `DATABASE_PATH` | SQLite 位置 | `data/app.db` |
-| `WORKSPACE_ROOT` | 文件与 shell 的根目录 | 项目根 |
-| `SCHEDULER_ENABLED` | 是否启用 cron | `true` |
-| `SMTP_*` | 邮件推送参数 | 空 |
-| `BASH_ENABLED` | shell 工具开关 | `true` |
+| 变量                | 作用                  | 默认            |
+| ------------------- | --------------------- | --------------- |
+| `LLM_PROVIDER`      | deepseek 或 openai    | `deepseek`      |
+| `DEEPSEEK_API_KEY`  | 模型密钥              | 空              |
+| `DEEPSEEK_MODEL`    | 模型名                | `deepseek-chat` |
+| `AGENT_MAX_STEPS`   | 最大轮数              | `14`            |
+| `TAVILY_API_KEY`    | 可选搜索服务          | 空              |
+| `DATABASE_PATH`     | SQLite 位置           | `data/app.db`   |
+| `WORKSPACE_ROOT`    | 文件与 shell 的根目录 | 项目根          |
+| `SCHEDULER_ENABLED` | 是否启用 cron         | `true`          |
+| `SMTP_*`            | 邮件推送参数          | 空              |
+| `BASH_ENABLED`      | shell 工具开关        | `true`          |
 
 没配模型密钥时，订阅与历史仍可用，点"立即运行"会返回明确的配置错误。没配推送渠道时，简报照常保存，投递记为跳过。
 
 ## 接口
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/api/health` | 运行时与模型状态 |
-| GET | `/api/subscriptions` | 订阅列表 |
-| POST | `/api/subscriptions` | 新建订阅 |
-| PUT | `/api/subscriptions/{id}` | 修改订阅 |
-| DELETE | `/api/subscriptions/{id}` | 删除订阅及历史 |
-| POST | `/api/subscriptions/{id}/run` | 手动跑一次 |
-| GET | `/api/subscriptions/{id}/briefings` | 历史简报 |
-| GET | `/api/briefings/{id}` | 简报详情与调用记录 |
+| 方法   | 路径                                | 说明               |
+| ------ | ----------------------------------- | ------------------ |
+| GET    | `/api/health`                       | 运行时与模型状态   |
+| GET    | `/api/subscriptions`                | 订阅列表           |
+| POST   | `/api/subscriptions`                | 新建订阅           |
+| PUT    | `/api/subscriptions/{id}`           | 修改订阅           |
+| DELETE | `/api/subscriptions/{id}`           | 删除订阅及历史     |
+| POST   | `/api/subscriptions/{id}/run`       | 手动跑一次         |
+| GET    | `/api/subscriptions/{id}/briefings` | 历史简报           |
+| GET    | `/api/briefings/{id}`               | 简报详情与调用记录 |
 
 `/docs` 有交互式 OpenAPI 文档。
 

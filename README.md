@@ -80,29 +80,29 @@ python -m ruff check .
 
 ## Configuration
 
-| Variable | Purpose | Default |
-| --- | --- | --- |
-| `LLM_PROVIDER` | `deepseek` or `openai` | `deepseek` |
-| `DEEPSEEK_API_KEY` | DeepSeek API key | empty |
-| `DEEPSEEK_BASE_URL` | DeepSeek API base URL | `https://api.deepseek.com` |
-| `DEEPSEEK_MODEL` | DeepSeek chat model | `deepseek-chat` |
-| `OPENAI_API_KEY` | Model API key | empty |
-| `OPENAI_BASE_URL` | OpenAI-compatible base URL | `https://api.openai.com/v1` |
-| `OPENAI_MODEL` | Function-calling model | `gpt-4.1-mini` |
-| `AGENT_MAX_STEPS` | Maximum model/tool turns | `14` |
-| `TAVILY_API_KEY` | Optional news search provider | empty |
-| `DATABASE_PATH` | SQLite database file | `data/app.db` |
-| `WORKSPACE_ROOT` | Root for file and shell tools | project root |
-| `SCHEDULER_ENABLED` | Enable daily cron jobs | `true` |
-| `BASH_ENABLED` | Enable the shell tool | `true` |
-| `BASH_TIMEOUT_SECONDS` | Shell timeout | `20` |
-| `SMTP_HOST` | SMTP server | empty |
-| `SMTP_PORT` | SMTP port | `587` |
-| `SMTP_USERNAME` | SMTP username | empty |
-| `SMTP_PASSWORD` | SMTP password | empty |
-| `SMTP_FROM` | Sender address | empty |
-| `SMTP_USE_TLS` | STARTTLS toggle | `true` |
-| `DEFAULT_WEBHOOK_URL` | Fallback webhook | empty |
+| Variable               | Purpose                       | Default                     |
+| ---------------------- | ----------------------------- | --------------------------- |
+| `LLM_PROVIDER`         | `deepseek` or `openai`        | `deepseek`                  |
+| `DEEPSEEK_API_KEY`     | DeepSeek API key              | empty                       |
+| `DEEPSEEK_BASE_URL`    | DeepSeek API base URL         | `https://api.deepseek.com`  |
+| `DEEPSEEK_MODEL`       | DeepSeek chat model           | `deepseek-chat`             |
+| `OPENAI_API_KEY`       | Model API key                 | empty                       |
+| `OPENAI_BASE_URL`      | OpenAI-compatible base URL    | `https://api.openai.com/v1` |
+| `OPENAI_MODEL`         | Function-calling model        | `gpt-4.1-mini`              |
+| `AGENT_MAX_STEPS`      | Maximum model/tool turns      | `14`                        |
+| `TAVILY_API_KEY`       | Optional news search provider | empty                       |
+| `DATABASE_PATH`        | SQLite database file          | `data/app.db`               |
+| `WORKSPACE_ROOT`       | Root for file and shell tools | project root                |
+| `SCHEDULER_ENABLED`    | Enable daily cron jobs        | `true`                      |
+| `BASH_ENABLED`         | Enable the shell tool         | `true`                      |
+| `BASH_TIMEOUT_SECONDS` | Shell timeout                 | `20`                        |
+| `SMTP_HOST`            | SMTP server                   | empty                       |
+| `SMTP_PORT`            | SMTP port                     | `587`                       |
+| `SMTP_USERNAME`        | SMTP username                 | empty                       |
+| `SMTP_PASSWORD`        | SMTP password                 | empty                       |
+| `SMTP_FROM`            | Sender address                | empty                       |
+| `SMTP_USE_TLS`         | STARTTLS toggle               | `true`                      |
+| `DEFAULT_WEBHOOK_URL`  | Fallback webhook              | empty                       |
 
 Without a model key, subscription management and history still work, but `Run now` returns a clear configuration error.
 
@@ -143,16 +143,16 @@ The default catalog is in `data/news_sources.json`. The model can inspect and ex
 
 ## API
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET` | `/api/health` | Runtime and model configuration status |
-| `GET` | `/api/subscriptions` | List profiles |
-| `POST` | `/api/subscriptions` | Create a profile |
-| `PUT` | `/api/subscriptions/{id}` | Update a profile |
-| `DELETE` | `/api/subscriptions/{id}` | Delete a profile and history |
-| `POST` | `/api/subscriptions/{id}/run` | Queue a manual agent run |
-| `GET` | `/api/subscriptions/{id}/briefings` | Briefing history |
-| `GET` | `/api/briefings/{id}` | Full briefing and tool trace |
+| Method   | Path                                | Description                            |
+| -------- | ----------------------------------- | -------------------------------------- |
+| `GET`    | `/api/health`                       | Runtime and model configuration status |
+| `GET`    | `/api/subscriptions`                | List profiles                          |
+| `POST`   | `/api/subscriptions`                | Create a profile                       |
+| `PUT`    | `/api/subscriptions/{id}`           | Update a profile                       |
+| `DELETE` | `/api/subscriptions/{id}`           | Delete a profile and history           |
+| `POST`   | `/api/subscriptions/{id}/run`       | Queue a manual agent run               |
+| `GET`    | `/api/subscriptions/{id}/briefings` | Briefing history                       |
+| `GET`    | `/api/briefings/{id}`               | Full briefing and tool trace           |
 
 Interactive OpenAPI docs are available at `/docs`.
 
