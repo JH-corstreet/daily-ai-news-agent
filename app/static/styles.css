@@ -52,6 +52,44 @@ select {
   letter-spacing: 0;
 }
 
+.brand {
+  min-width: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.language-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #f1f3f1;
+}
+
+.language-button {
+  min-width: 40px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.language-button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(23, 32, 42, 0.08);
+}
+
 .eyebrow {
   margin: 0 0 3px;
   color: var(--teal);
@@ -356,6 +394,10 @@ summary {
   color: var(--amber);
 }
 
+.status-saved {
+  color: var(--amber);
+}
+
 @media (max-width: 1120px) {
   .workspace {
     grid-template-columns: 230px minmax(340px, 1fr);
@@ -403,8 +445,13 @@ summary {
     display: block;
   }
 
-  .health {
+  .topbar-actions {
     margin-top: 9px;
+    justify-content: space-between;
+  }
+
+  .health {
+    margin-top: 0;
     width: fit-content;
   }
 

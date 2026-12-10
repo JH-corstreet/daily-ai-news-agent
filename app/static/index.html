@@ -9,80 +9,86 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <p class="eyebrow">Agent workspace</p>
-      <h1>Daily AI News</h1>
+    <div class="brand">
+      <p class="eyebrow" data-i18n="eyebrow">Agent workspace</p>
+      <h1 data-i18n="appTitle">Daily AI News</h1>
     </div>
-    <div id="health" class="health">Checking model...</div>
+    <div class="topbar-actions">
+      <div class="language-switch" role="group" aria-label="Language">
+        <button class="language-button" type="button" data-language="en" aria-pressed="true">EN</button>
+        <button class="language-button" type="button" data-language="zh" aria-pressed="false">中文</button>
+      </div>
+      <div id="health" class="health" data-i18n="healthChecking">Checking model...</div>
+    </div>
   </header>
 
   <main class="workspace">
     <aside class="sidebar">
       <div class="section-heading">
-        <h2>Subscriptions</h2>
-        <button id="new-subscription" class="button secondary" type="button">New</button>
+        <h2 data-i18n="subscriptions">Subscriptions</h2>
+        <button id="new-subscription" class="button secondary" type="button" data-i18n="new">New</button>
       </div>
       <div id="subscription-list" class="subscription-list" aria-live="polite"></div>
     </aside>
 
     <section class="editor" aria-labelledby="editor-title">
       <div class="section-heading">
-        <h2 id="editor-title">Profile</h2>
-        <span id="editor-state" class="muted">Unsaved</span>
+        <h2 id="editor-title" data-i18n="profile">Profile</h2>
+        <span id="editor-state" class="muted" data-i18n="unsaved">Unsaved</span>
       </div>
       <form id="subscription-form">
         <input id="subscription-id" type="hidden">
         <div class="form-grid">
           <label>
-            Name
-            <input id="name" name="name" maxlength="80" required placeholder="Ada Lovelace">
+            <span data-i18n="name">Name</span>
+            <input id="name" name="name" maxlength="80" required placeholder="Ada Lovelace" data-i18n-placeholder="namePlaceholder">
           </label>
           <label>
-            Email
-            <input id="email" name="email" type="email" placeholder="ada@example.com">
+            <span data-i18n="email">Email</span>
+            <input id="email" name="email" type="email" placeholder="ada@example.com" data-i18n-placeholder="emailPlaceholder">
           </label>
           <label>
-            Daily time
+            <span data-i18n="dailyTime">Daily time</span>
             <input id="daily-time" name="daily_time" type="time" value="08:00" required>
           </label>
           <label>
-            Timezone
+            <span data-i18n="timezone">Timezone</span>
             <input id="timezone" name="timezone" value="Asia/Shanghai" required>
           </label>
           <label>
-            Delivery
+            <span data-i18n="delivery">Delivery</span>
             <select id="delivery-channel" name="delivery_channel">
-              <option value="none">Save only</option>
-              <option value="email">Email</option>
-              <option value="webhook">Webhook</option>
-              <option value="both">Email + webhook</option>
+              <option value="none" data-i18n="deliveryNone">Save only</option>
+              <option value="email" data-i18n="deliveryEmail">Email</option>
+              <option value="webhook" data-i18n="deliveryWebhook">Webhook</option>
+              <option value="both" data-i18n="deliveryBoth">Email + webhook</option>
             </select>
           </label>
           <label>
-            Webhook URL
-            <input id="webhook-url" name="webhook_url" type="url" placeholder="https://example.com/hook">
+            <span data-i18n="webhookUrl">Webhook URL</span>
+            <input id="webhook-url" name="webhook_url" type="url" placeholder="https://example.com/hook" data-i18n-placeholder="webhookPlaceholder">
           </label>
         </div>
 
         <label>
-          Topics
-          <span class="hint">Comma separated</span>
-          <input id="topics" name="topics" placeholder="LLM agents, robotics, open source">
+          <span data-i18n="topics">Topics</span>
+          <span class="hint" data-i18n="commaSeparated">Comma separated</span>
+          <input id="topics" name="topics" placeholder="LLM agents, robotics, open source" data-i18n-placeholder="topicsPlaceholder">
         </label>
         <label>
-          Keywords
-          <span class="hint">Comma separated</span>
-          <input id="keywords" name="keywords" placeholder="OpenAI, DeepMind, inference cost">
+          <span data-i18n="keywords">Keywords</span>
+          <span class="hint" data-i18n="commaSeparated">Comma separated</span>
+          <input id="keywords" name="keywords" placeholder="OpenAI, DeepMind, inference cost" data-i18n-placeholder="keywordsPlaceholder">
         </label>
         <label class="check-row">
           <input id="active" name="active" type="checkbox" checked>
-          <span>Daily schedule enabled</span>
+          <span data-i18n="scheduleEnabled">Daily schedule enabled</span>
         </label>
 
         <div class="button-row">
-          <button class="button primary" type="submit">Save profile</button>
-          <button id="run-now" class="button accent" type="button" disabled>Run now</button>
-          <button id="delete-subscription" class="button danger" type="button" disabled>Delete</button>
+          <button class="button primary" type="submit" data-i18n="saveProfile">Save profile</button>
+          <button id="run-now" class="button accent" type="button" data-i18n="runNow" disabled>Run now</button>
+          <button id="delete-subscription" class="button danger" type="button" data-i18n="delete" disabled>Delete</button>
         </div>
         <p id="form-message" class="message" role="status"></p>
       </form>
@@ -90,16 +96,17 @@
 
     <section class="history" aria-labelledby="history-title">
       <div class="section-heading">
-        <h2 id="history-title">Briefings</h2>
-        <button id="refresh-history" class="button secondary" type="button" disabled>Refresh</button>
+        <h2 id="history-title" data-i18n="briefings">Briefings</h2>
+        <button id="refresh-history" class="button secondary" type="button" data-i18n="refresh" disabled>Refresh</button>
       </div>
       <div id="briefing-list" class="briefing-list"></div>
       <article id="briefing-detail" class="briefing-detail">
-        <p class="empty-state">Select a saved briefing to inspect its content and tool trace.</p>
+        <p class="empty-state" data-i18n="selectBriefing">Select a saved briefing to inspect its content and tool trace.</p>
       </article>
     </section>
   </main>
 
+  <script src="/static/i18n.js" defer></script>
   <script src="/static/app.js" defer></script>
 </body>
 </html>

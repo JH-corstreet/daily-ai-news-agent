@@ -10,7 +10,7 @@ A Python web app that generates a personalized AI news briefing every day. The a
 - Email and generic webhook delivery.
 - SQLite-backed briefing history and full tool-call trace.
 - APScheduler job per active subscription.
-- Single-page frontend for profiles, manual runs, and history.
+- Bilingual English/Chinese single-page frontend for profiles, manual runs, and history.
 - Fake-model tests that verify the loop is driven by model tool choices rather than a fixed application pipeline.
 
 ## Architecture
@@ -62,7 +62,7 @@ pip install -e ".[dev]"
 copy .env.example .env
 ```
 
-Set `OPENAI_API_KEY` in `.env`. `OPENAI_BASE_URL` can point to any OpenAI-compatible chat-completions endpoint.
+Set `DEEPSEEK_API_KEY` in `.env`. The default configuration uses `deepseek-chat` through the OpenAI-compatible DeepSeek API.
 
 ```bash
 uvicorn app.main:app --reload
@@ -75,10 +75,15 @@ python -m pytest -q
 python -m ruff check .
 ```
 
+
 ## Configuration
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
+| `LLM_PROVIDER` | `deepseek` or `openai` | `deepseek` |
+| `DEEPSEEK_API_KEY` | DeepSeek API key | empty |
+| `DEEPSEEK_BASE_URL` | DeepSeek API base URL | `https://api.deepseek.com` |
+| `DEEPSEEK_MODEL` | DeepSeek chat model | `deepseek-chat` |
 | `OPENAI_API_KEY` | Model API key | empty |
 | `OPENAI_BASE_URL` | OpenAI-compatible base URL | `https://api.openai.com/v1` |
 | `OPENAI_MODEL` | Function-calling model | `gpt-4.1-mini` |
@@ -194,6 +199,13 @@ data/
   news_sources.json
 tests/
 ```
+
+## Troubleshooting
+
+- `MODEL_CONNECTION_FAILED`: the backend cannot reach the model endpoint. Check network access, proxy settings, and `DEEPSEEK_BASE_URL`.
+- `MODEL_AUTH_FAILED`: the endpoint rejected the credential. Replace `DEEPSEEK_API_KEY` with a valid key for the configured provider.
+- A key shown as configured does not guarantee it is valid; validation happens when the agent makes its first model request.
+- The language toggle is stored in browser local storage and does not require a page reload.
 
 ## Notes
 
